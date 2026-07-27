@@ -4,6 +4,7 @@ const editStage = editor.parentElement;
 const ctx = editor.getContext("2d");
 const pagesEl = document.querySelector("#pages");
 const statusEl = document.querySelector("#scanStatus");
+const photoInput = document.querySelector("#photoInput");
 
 const pages = [];
 let activePage = -1;
@@ -23,10 +24,18 @@ document.querySelector("#capturePage").addEventListener("click", () => {
   raw.width = video.videoWidth;
   raw.height = video.videoHeight;
   raw.getContext("2d").drawImage(video, 0, 0);
-  pages.push({ raw, points: proposeDocumentBox(raw) });
-  setActivePage(pages.length - 1);
-  renderThumbnails();
-  updateStatus();
+  addPage(raw);
+});
+
+document.querySelector("#takePhoto").addEventListener("click", () => {
+  photoInput.click();
+});
+
+photoInput.addEventListener("change", async () => {
+  const file = photoInput.files && photoInput.files[0];
+  photoInput.value = "";
+  if (!file) return;
+  addPage(await imageFileToCanvas(file));
 });
 
 document.querySelector("#uploadScan").addEventListener("click", async () => {
@@ -47,6 +56,32 @@ function setActivePage(index) {
   activePage = index;
   drawEditor();
   renderThumbnails();
+}
+
+function addPage(raw) {
+  pages.push({ raw, points: proposeDocumentBox(raw) });
+  setActivePage(pages.length - 1);
+  renderThumbnails();
+  updateStatus();
+}
+
+async function imageFileToCanvas(file) {
+  const image = await loadImage(file);
+  const raw = document.createElement("canvas");
+  raw.width = image.naturalWidth || image.width;
+  raw.height = image.naturalHeight || image.height;
+  raw.getContext("2d").drawImage(image, 0, 0, raw.width, raw.height);
+  URL.revokeObjectURL(image.src);
+  return raw;
+}
+
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = URL.createObjectURL(file);
+  });
 }
 
 function renderThumbnails() {
