@@ -70,7 +70,6 @@ func Run(cfg Config) error {
 	mux.Handle("/delete/", s.requireAuth(http.HandlerFunc(s.deleteDocument)))
 	mux.Handle("/reprocess/", s.requireAuth(http.HandlerFunc(s.reprocessDocument)))
 	mux.Handle("/upload", s.requireAuth(http.HandlerFunc(s.upload)))
-	mux.Handle("/scanner", s.requireAuth(http.HandlerFunc(s.scanner)))
 	mux.Handle("/settings", s.requireAuth(http.HandlerFunc(s.settings)))
 	mux.Handle("/logs", s.requireAuth(http.HandlerFunc(s.logs)))
 	mux.Handle("/password", s.requireAuth(http.HandlerFunc(s.changePassword)))
@@ -302,10 +301,6 @@ func (s *Server) storeUploadedPDF(fh *multipart.FileHeader) (int64, error) {
 	addLog(s.db, "info", "upload", "Uploaded PDF "+name, &id, nil)
 	go s.processDocument(id)
 	return id, nil
-}
-
-func (s *Server) scanner(w http.ResponseWriter, r *http.Request) {
-	s.render(w, r, "scanner.html", nil)
 }
 
 func (s *Server) logs(w http.ResponseWriter, r *http.Request) {

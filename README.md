@@ -13,7 +13,6 @@ A Go + SQLite web app for managing PDF documents.
 - IMAP account settings and periodic PDF attachment import.
 - Paperless-ngx import from its REST API.
 - Mobile-friendly layout.
-- Camera scanner page with adjustable crop polygon, multi-page capture, and PDF upload.
 
 ## Run locally
 
